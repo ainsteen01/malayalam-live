@@ -1,4 +1,5 @@
 // Microphone and screen. Recognition happens in worker.js.
+let started;
 const $ = id => document.getElementById(id);
 const worker = new Worker("worker.js");
 let ctx, stream, words = [];
@@ -41,12 +42,14 @@ function busy(on) {
   $("drop").classList.toggle("off", on);
 }
 function idle(text) {
+  $("bar").hidden = true;
   busy(false);
   $("btn").disabled = false; $("btn").textContent = "Start"; $("status").textContent = text;
 }
 function clear() { words = []; $("done").textContent = $("draft").textContent = ""; }
 
 async function upload(file) {
+  started = performance.now();
   if (!file || $("file").disabled) return;
   busy(true); $("btn").disabled = true; clear(); $("status").textContent = "Transcribing " + file.name + "…";
   try {
