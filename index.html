@@ -24,6 +24,16 @@ article{background:var(--card);border-radius:18px;border-top:4px solid var(--bra
 #draft{color:var(--muted)}
 .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
 @media(max-width:480px){.inputs{grid-template-columns:1fr;justify-items:center}#drop{width:100%}}
+progress{width:100%;height:10px;accent-color:var(--green);margin-bottom:12px}
+article{max-height:55vh;overflow-y:auto;overflow-wrap:anywhere}
+@media(max-width:480px){
+  main{padding:20px 12px}
+  h1{font-size:1.9rem}
+  header,#lang{width:100%}
+  .inputs{grid-template-columns:1fr;margin-top:20px}
+  article{font-size:1.15rem;padding:16px;min-height:180px;max-height:50vh}
+  .actions button{flex:1}
+}
 </style></head><body><main>
 <header>
 <h1>Mozhi<small>Speak or upload, and read it as text</small></h1>
