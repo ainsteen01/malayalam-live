@@ -4,10 +4,30 @@ const str = p => { const m = mem(); let e = p; while (m[e]) e++; return new Text
 function put(bytes, alloc = x.tinyasr_alloc) { const p = alloc(bytes.length); mem().set(bytes, p); return p; }
 
 async function get(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(url + " not found (" + r.status + ")");
+  const cache = await caches.open("models-v1");
+  let r = await cache.match(url);
+  if (!r) {
+    r = await fetch(url);
+    if (!r.ok) throw new Error(url + " not found (" + r.status + ")");
+    if (url.endsWith(".tzf.gz")) {
+      const total = Number(r.headers.get("content-length"));
+      const reader = r.body.getReader(), parts = [];
+      let done = 0;
+      for (;;) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        parts.push(chunk.value);
+        done += chunk.value.length;
+        postMessage({ status: total
+          ? "Downloading model: " + Math.min(100, Math.round(100 * done / total)) + "%"
+          : "Downloading model: " + (done / 1e6).toFixed(1) + " MB" });
+      }
+      r = new Response(new Blob(parts));
+    }
+    await cache.put(url, r.clone()).catch(() => {});
+  }
   let b = new Uint8Array(await r.arrayBuffer());
-  if (b[0] === 0x1f && b[1] === 0x8b) // still gzipped
+  if (b[0] === 0x1f && b[1] === 0x8b)
     b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
   return b;
 }
