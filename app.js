@@ -17,12 +17,15 @@ worker.onmessage = ({ data: m }) => {
   if (m.status) { $("status").textContent = m.status; return; }
   if (m.error) { release(); idle(m.error); return; }
   if (m.ready || m.stopped) { idle("Ready"); return; }
+  const box = document.querySelector("article");
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   for (const e of m.events || []) {
     if (e.type === "commit") { words.push(...e.words); $("draft").textContent = ""; }
     else if (e.type === "replace") { words = e.words; $("draft").textContent = ""; }
     else if (e.type === "partial") $("draft").textContent = join([...e.open, ...e.tail]);
     $("done").textContent = join(words);
   }
+  if (atBottom) box.scrollTop = box.scrollHeight;
 };
 
 // Runs on the audio thread: collects 100 ms of samples, then sends them on
