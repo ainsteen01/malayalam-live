@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mozhi: speech to text</title>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#eef3ef;--card:#fff;--ink:#102a22;--muted:#587066;--green:#0f6b4f;--brass:#c99a2e;--line:#d3ded7}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1a16;--card:#142620;--ink:#e8f1ec;--muted:#93aca1;--green:#2f9d78;--line:#27443a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Anek Malayalam",system-ui,sans-serif}
+main{max-width:700px;margin:auto;padding:40px 18px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+h1{margin:0;font-size:2.4rem;line-height:1.1}
+h1 small{display:block;font-size:1rem;font-weight:400;color:var(--muted)}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+:disabled{opacity:.45;cursor:default}
+.inputs{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin:28px 0 12px}
+#btn{width:112px;height:112px;border-radius:50%;border:0;background:var(--green);color:#fff;font-weight:700;box-shadow:0 0 0 calc(4px + var(--level,0) * 18px) color-mix(in srgb,var(--brass) 45%,transparent)}
+#drop{border:2px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;cursor:pointer}
+#drop.over,#drop:hover{border-color:var(--brass)}
+#drop.off{opacity:.45;pointer-events:none}
+#status{color:var(--muted);min-height:1.6em}
+article{background:var(--card);border-radius:18px;border-top:4px solid var(--brass);padding:22px;min-height:230px;font-size:1.35rem;line-height:1.9}
+#draft{color:var(--muted)}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+@media(max-width:480px){.inputs{grid-template-columns:1fr;justify-items:center}#drop{width:100%}}
+</style></head><body><main>
+<header>
+<h1>Mozhi<small>Speak or upload, and read it as text</small></h1>
+<select id="lang" aria-label="Spoken language">
+<option value="ml">മലയാളം (Malayalam)</option><option value="ta">தமிழ் (Tamil)</option>
+<option value="te">తెలుగు (Telugu)</option><option value="kn">ಕನ್ನಡ (Kannada)</option>
+</select>
+</header>
+<div class="inputs">
+<button id="btn" disabled>Start</button>
+<label id="drop" class="off">Drop an audio file here, or click to choose one<input id="file" type="file" accept="audio/*" hidden></label>
+</div>
+<p id="status" aria-live="polite">Loading the model…</p>
+<article><span id="done"></span> <span id="draft"></span></article>
+<div class="actions"><button id="copy">Copy text</button><button id="save">Download .txt</button></div>
+</main><script src="app.js"></script></body></html>
