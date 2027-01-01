@@ -5,6 +5,14 @@ let ctx, stream, words = [];
 const join = ws => ws.map((w, i) => (i && !w.join ? " " : "") + w.text).join("");
 
 worker.onmessage = ({ data: m }) => {
+  if (m.progress !== undefined) {
+  const p = m.progress, spent = (performance.now() - started) / 1000;
+  $("bar").hidden = false;
+  $("bar").value = p;
+  $("status").textContent = Math.round(p * 100) + "% done" +
+    (p > 0.05 ? ", about " + Math.ceil(spent * (1 - p) / p) + " seconds left" : "");
+  return;
+}
   if (m.status) { $("status").textContent = m.status; return; }
   if (m.error) { release(); idle(m.error); return; }
   if (m.ready || m.stopped) { idle("Ready"); return; }
