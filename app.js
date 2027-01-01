@@ -5,6 +5,7 @@ let ctx, stream, words = [];
 const join = ws => ws.map((w, i) => (i && !w.join ? " " : "") + w.text).join("");
 
 worker.onmessage = ({ data: m }) => {
+  if (m.status) { $("status").textContent = m.status; return; }
   if (m.error) { release(); idle(m.error); return; }
   if (m.ready || m.stopped) { idle("Ready"); return; }
   for (const e of m.events || []) {
