@@ -56,9 +56,13 @@ function transcribeFile(pcm, lang) {
   const f = x.tinyasr_file_new(model, l, 1, err, 512);
   if (!f) throw new Error(str(err) || "Could not start");
   x.tinyasr_dealloc(l, code.length); x.tinyasr_dealloc(err, 512);
+  const total = pcm.length / 16000;
   const drain = () => {
-    for (let r; (r = x.tinyasr_file_next(f));) postMessage({ events: [{ type: "commit", words: JSON.parse(str(r)) }] });
-  };
+  for (let r; (r = x.tinyasr_file_next(f));) {
+    postMessage({ events: [{ type: "commit", words: JSON.parse(str(r)) }] });
+    postMessage({ progress: Math.min(1, x.tinyasr_file_position(f) / total) });
+  }
+};
   for (let i = 0; i < pcm.length; i += 80000) {
     const chunk = pcm.subarray(i, i + 80000), p = x.tinyasr_alloc(chunk.length * 4);
     new Float32Array(x.memory.buffer, p, chunk.length).set(chunk);
